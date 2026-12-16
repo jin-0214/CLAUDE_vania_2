@@ -59,12 +59,34 @@ function check(cond, msg) {
   await page.waitForTimeout(800);
   check((await st()).onGround, '着地した');
 
-  await page.keyboard.down('ArrowRight');
+  // 左へ歩いて縦穴の部屋へ
+  check((await page.evaluate(() => window.__cv2.room())) === 'area1_r01', '開始の部屋にいる');
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(1500);
+  await page.keyboard.up('ArrowLeft');
   await page.waitForTimeout(400);
-  await page.keyboard.up('ArrowRight');
+  check((await page.evaluate(() => window.__cv2.room())) === 'area1_r02', '左へ歩くと縦穴の部屋（area1_r02）に移る');
+  await page.screenshot({ path: path.join(OUT, 'room2.png') });
+  const visited = await page.evaluate(() => window.__cv2.visited());
+  check(visited.length >= 2, `訪れたセルが記録される (${visited.join(' ')})`);
+
+  // マップ画面
+  await page.keyboard.press('KeyM');
   await page.waitForTimeout(300);
-  const s1 = await st();
-  check(s1.x > s0.x + 1, `右に移動した (${s0.x.toFixed(2)} → ${s1.x.toFixed(2)})`);
+  check(await page.isVisible('#map'), 'M キーでマップが開く');
+  await page.screenshot({ path: path.join(OUT, 'map.png') });
+  await page.check('#reveal');
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(OUT, 'map_reveal.png') });
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(200);
+  check(!(await page.isVisible('#map')), 'もう一度 M でマップが閉じる');
+
+  // デバッグワープで練習部屋へ
+  await page.evaluate(() => window.__cv2.warp(4, 2));
+  await page.waitForTimeout(500);
+  check((await page.evaluate(() => window.__cv2.room())) === 'test_room', 'ワープで練習部屋に移る');
+  await page.screenshot({ path: path.join(OUT, 'test_room.png') });
 
   await page.click('#tune');
   await page.waitForTimeout(200);

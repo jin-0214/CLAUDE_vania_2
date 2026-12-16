@@ -102,12 +102,3 @@ describe('横移動', () => {
     expect(s.vx).toBe(0);
   });
 });
-
-describe('テスト部屋', () => {
-  it('部屋ファイルが読み込める', async () => {
-    const fs = await import('node:fs');
-    const room = parseRoom(fs.readFileSync('rooms/test_room.txt', 'utf8'));
-    expect(room.width).toBe(64);
-    expect(room.height).toBe(18);
-  });
-});

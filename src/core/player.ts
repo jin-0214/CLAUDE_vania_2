@@ -29,9 +29,15 @@ export interface InputFrame {
 const EPS = 1e-6;
 
 export function createPlayer(room: Room, p: PlayerParams): PlayerState {
+  if (!room.spawn) throw new Error('この部屋には開始位置 P がありません');
+  return placePlayer(room.spawn, p);
+}
+
+/** 足元のタイル位置（spawn と同じ形式）に立たせた状態を作る。 */
+export function placePlayer(at: { x: number; y: number }, p: PlayerParams): PlayerState {
   return {
-    x: room.spawn.x + (1 - p.width) / 2,
-    y: room.spawn.y - p.height,
+    x: at.x + (1 - p.width) / 2,
+    y: at.y - p.height,
     vx: 0,
     vy: 0,
     onGround: true,

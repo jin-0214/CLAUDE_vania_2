@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CLAUDE_vania_2 操作感プロトタイプ</title>
-<meta name="claude:search" content="横スクロールの探索アクションゲーム（メトロイドヴァニア）の操作感プロトタイプ。灰色のブロックでできたテスト部屋で、キャラクターを走らせたりジャンプさせたりしながら、歩く速さやジャンプの高さなどをスライダーでその場で調整できる。暗い枠の中にドット絵風のゲーム画面があり、スマホ用のタッチボタンも付いている。">
+<title>CLAUDE_vania_2 プロトタイプ</title>
+<meta name="claude:search" content="横スクロールの探索アクションゲーム（メトロイドヴァニア）のプロトタイプ。灰色のブロックでできた5つの部屋を走ったりジャンプしたりして行き来でき、訪れた場所がマップとミニマップに記録される。歩く速さやジャンプの高さはスライダーでその場で調整できる。暗い枠の中のゲーム画面に、スマホ用のタッチボタンも付いている。">
 <style>
 :root{color-scheme:dark;--bg:#111318;--panel:#191c23;--ink:#e6e8ec;--dim:#9aa1ad;--line:#2b303a;--accent:#6fb3ff}
 *{box-sizing:border-box;min-width:0}
@@ -39,14 +39,25 @@ textarea{width:100%;height:150px;margin-top:10px;background:#0d0f13;color:var(--
 #pad button{pointer-events:auto;width:72px;height:72px;border-radius:50%;font-size:20px;background:rgba(40,44,56,.7);border:1px solid rgba(255,255,255,.15);touch-action:none}
 #pad button.on{background:rgba(111,179,255,.45)}
 #pad .jump{width:88px;height:88px;font-size:15px}
+#minimap{position:absolute;top:10px;right:10px;width:150px;height:54px;border:1px solid var(--line);border-radius:6px;z-index:3;pointer-events:none}
+#map{position:absolute;inset:0;background:rgba(10,11,14,.94);z-index:6;display:flex;flex-direction:column;padding:14px 16px;gap:10px}
+#map[hidden]{display:none}
+.maphead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:16px}
+#mapinfo{color:var(--dim);font-size:13px}
+.maphead button{margin-left:auto}
+#mapcanvas{flex:1;width:100%;min-height:0;border-radius:8px}
+.debug{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:8px;min-height:32px}
+.debug input{width:18px;height:18px;accent-color:var(--accent)}
 @media (pointer:coarse){#pad{display:flex}.help .keys{display:none}}
-@media (max-width:600px){h1 small{display:none}.tools button{padding:8px 10px}}
+@media (max-width:600px){h1 small{display:none}#minimap{width:110px;height:40px}.tools button{padding:8px 10px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>CLAUDE_vania_2<small>M1 操作感プロトタイプ</small></h1>
+  <h1>CLAUDE_vania_2<small>M2 部屋の移動とマップ</small></h1>
   <div class="tools">
+    <button id="mapbtn" aria-pressed="false">マップ</button>
     <button id="trail" aria-pressed="true">軌跡</button>
     <button id="respawn">最初から</button>
     <button id="tune">調整</button>
@@ -54,6 +65,16 @@ textarea{width:100%;height:150px;margin-top:10px;background:#0d0f13;color:var(--
 </header>
 <main>
   <div id="game"></div>
+  <canvas id="minimap" aria-label="ミニマップ"></canvas>
+  <section id="map" hidden>
+    <div class="maphead">
+      <h2>マップ</h2>
+      <span id="mapinfo"></span>
+      <button id="mapclose">閉じる</button>
+    </div>
+    <canvas id="mapcanvas"></canvas>
+    <label class="debug"><input type="checkbox" id="reveal"> デバッグ: 全部屋を表示し、クリックした場所へワープ</label>
+  </section>
   <div id="pad">
     <div><button data-key="left" aria-label="左">◀</button><button data-key="right" aria-label="右">▶</button></div>
     <div><button data-key="jump" class="jump">ジャンプ</button></div>
@@ -69,7 +90,7 @@ textarea{width:100%;height:150px;margin-top:10px;background:#0d0f13;color:var(--
     <textarea id="json" hidden readonly></textarea>
   </aside>
 </main>
-<div class="help"><span class="keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>Space</kbd>/<kbd>Z</kbd> ジャンプ（長押しで高く）　<kbd>T</kbd> 調整　<kbd>G</kbd> 軌跡　<kbd>R</kbd> 最初から　</span>左の数字は床からの高さ（タイル）</div>
+<div class="help"><span class="keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>Space</kbd>/<kbd>Z</kbd> ジャンプ（長押しで高く）　<kbd>M</kbd> マップ　<kbd>T</kbd> 調整　<kbd>G</kbd> 軌跡　<kbd>R</kbd> 最初から　</span>練習部屋の左の数字は床からの高さ（タイル）</div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

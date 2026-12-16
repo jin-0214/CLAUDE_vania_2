@@ -3,15 +3,17 @@
  *   ;  で始まる行はコメント
  *   #  壁・床（通れない）
  *   .  空間
- *   P  プレイヤーの開始位置（足元のタイル）
+ *   P  プレイヤーの開始位置（足元のタイル）。開始の部屋にだけ置く
+ *
+ * 外周の壁に空いた穴は「出口」で、隣の部屋につながる（data/world.json）。
  */
 export interface Room {
   width: number;
   height: number;
   /** solid[y * width + x] */
   solid: boolean[];
-  /** 開始位置（タイル座標。x はタイルの左端、y はタイルの下端＝足元） */
-  spawn: { x: number; y: number };
+  /** 開始位置（タイル座標。x はタイルの左端、y はタイルの下端＝足元）。無ければ null */
+  spawn: { x: number; y: number } | null;
 }
 
 export function parseRoom(text: string): Room {
@@ -33,12 +35,15 @@ export function parseRoom(text: string): Room {
       solid.push(ch === '#');
     });
   });
-  if (!spawn) throw new Error('開始位置 P がありません');
   return { width, height, solid, spawn };
 }
 
-/** 部屋の外は壁として扱う。 */
+/**
+ * 部屋の外は、いちばん近い外周タイルと同じとみなす。
+ * 外周の壁はそのまま外へ続き、出口の穴は外へ抜けられる。
+ */
 export function isSolid(room: Room, tx: number, ty: number): boolean {
-  if (tx < 0 || ty < 0 || tx >= room.width || ty >= room.height) return true;
-  return room.solid[ty * room.width + tx];
+  const x = Math.min(Math.max(tx, 0), room.width - 1);
+  const y = Math.min(Math.max(ty, 0), room.height - 1);
+  return room.solid[y * room.width + x];
 }

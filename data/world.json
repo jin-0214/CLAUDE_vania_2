@@ -1,0 +1,11 @@
+{
+  "cell": { "w": 20, "h": 12 },
+  "start": "area1_r01",
+  "rooms": [
+    { "id": "area1_r01", "x": 1, "y": 2 },
+    { "id": "area1_r02", "x": 0, "y": 1 },
+    { "id": "area1_r03", "x": 1, "y": 1 },
+    { "id": "area1_r04", "x": 1, "y": 3 },
+    { "id": "test_room", "x": 3, "y": 1, "ruler": 22 }
+  ]
+}
