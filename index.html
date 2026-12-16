@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE_vania_2 操作感プロトタイプ</title>
+<meta name="claude:search" content="横スクロールの探索アクションゲーム（メトロイドヴァニア）の操作感プロトタイプ。灰色のブロックでできたテスト部屋で、キャラクターを走らせたりジャンプさせたりしながら、歩く速さやジャンプの高さなどをスライダーでその場で調整できる。暗い枠の中にドット絵風のゲーム画面があり、スマホ用のタッチボタンも付いている。">
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#191c23;--ink:#e6e8ec;--dim:#9aa1ad;--line:#2b303a;--accent:#6fb3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.02em}
+h1 small{color:var(--dim);font-weight:400;font-size:13px;margin-left:8px}
+.tools{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;color:var(--ink);background:#232733;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{background:#2b3040}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+main{flex:1;position:relative;display:flex;min-height:0}
+#game{flex:1;min-height:0;position:relative}
+#game canvas{image-rendering:pixelated}
+.help{color:var(--dim);font-size:13px;padding:6px 16px 12px;text-align:center}
+kbd{font:12px ui-monospace,monospace;background:#232733;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+#panel{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;overflow:auto;z-index:5}
+#panel[hidden]{display:none}
+#panel h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center}
+#panel h2 button{margin-left:auto;padding:4px 12px;min-height:36px}
+#panel p{color:var(--dim);font-size:13px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em 4.5em;align-items:center;gap:6px;padding:5px 0;font-size:13px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .unit{color:var(--dim);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+textarea{width:100%;height:150px;margin-top:10px;background:#0d0f13;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace;padding:8px}
+#pad{display:none;position:absolute;inset:auto 0 0 0;padding:14px;justify-content:space-between;pointer-events:none;z-index:4}
+#pad div{display:flex;gap:12px}
+#pad button{pointer-events:auto;width:72px;height:72px;border-radius:50%;font-size:20px;background:rgba(40,44,56,.7);border:1px solid rgba(255,255,255,.15);touch-action:none}
+#pad button.on{background:rgba(111,179,255,.45)}
+#pad .jump{width:88px;height:88px;font-size:15px}
+@media (pointer:coarse){#pad{display:flex}.help .keys{display:none}}
+@media (max-width:600px){h1 small{display:none}.tools button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CLAUDE_vania_2<small>M1 操作感プロトタイプ</small></h1>
+  <div class="tools">
+    <button id="trail" aria-pressed="true">軌跡</button>
+    <button id="respawn">最初から</button>
+    <button id="tune">調整</button>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <div id="pad">
+    <div><button data-key="left" aria-label="左">◀</button><button data-key="right" aria-label="右">▶</button></div>
+    <div><button data-key="jump" class="jump">ジャンプ</button></div>
+  </div>
+  <aside id="panel" hidden>
+    <h2>移動パラメータ <button id="close">閉じる</button></h2>
+    <p>動かすとすぐに反映されます。気に入った数値は「JSONでコピー」して Claude に送れば data/player.json に反映します。</p>
+    <div id="sliders"></div>
+    <div class="actions">
+      <button id="copy">数値をJSONでコピー</button>
+      <button id="reset">初期値に戻す</button>
+    </div>
+    <textarea id="json" hidden readonly></textarea>
+  </aside>
+</main>
+<div class="help"><span class="keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>Space</kbd>/<kbd>Z</kbd> ジャンプ（長押しで高く）　<kbd>T</kbd> 調整　<kbd>G</kbd> 軌跡　<kbd>R</kbd> 最初から　</span>左の数字は床からの高さ（タイル）</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
