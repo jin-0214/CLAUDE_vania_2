@@ -1,6 +1,6 @@
 /**
  * プレイヤーの移動パラメータ。単位はすべて「タイル」と「秒」。
- * 既定値は data/player.json。企画書 2.2 の表と対応する。
+ * 既定値は data/player.json。企画書 5.2 の表と対応する。
  */
 export interface PlayerParams {
   /** 歩行の最高速度（タイル/秒） */

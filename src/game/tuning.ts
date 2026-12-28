@@ -5,7 +5,7 @@ const KEY = 'cv2.params.v1';
 
 interface Spec { key: keyof PlayerParams; label: string; min: number; max: number; step: number; unit: string }
 
-/** 調整パネルに出す項目（企画書 2.2 の表と同じ並び）。 */
+/** 調整パネルに出す項目（企画書 5.2 の表と同じ並び）。 */
 export const SPECS: Spec[] = [
   { key: 'walkSpeed', label: '歩行速度', min: 2, max: 14, step: 0.5, unit: 'タイル/秒' },
   { key: 'groundAccel', label: '地上の加速', min: 10, max: 200, step: 5, unit: '' },
